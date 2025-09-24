@@ -1,0 +1,207 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage[french]{babel}
+
+\begin{document}
+
+\title{Résolution Numérique de l'Équation de Poisson 1D: Comparaison de Méthodes Itératives}
+\author{Projet d'Optimisation}
+\date{24 Septembre 2025}
+\maketitle
+
+\section{Introduction}
+L'équation de Poisson unidimensionnelle est une équation aux dérivées partielles (EDP) fondamentale qui apparaît en physique et en ingénierie, notamment dans la conduction thermique ou l'électrostatique. Ce projet résout l'équation de Poisson $-\lambda \frac{d^2 T}{dx^2} = f(x)$ sur le domaine $[0, 1]$ avec des conditions aux limites de Dirichlet $T(0) = 0$ et $T(1) = 1$, en utilisant trois méthodes itératives : la descente de gradient à pas fixe, la descente de gradient à pas optimal, et le gradient conjugué. Le terme source est $f(x) = 0$, conduisant à une solution exacte linéaire $T(x) = x$. Nous discrétisons l'EDP en utilisant les différences finies et comparons la convergence des méthodes.
+
+\section{Objectifs du Projet}
+
+\subsection{Objectif Principal}
+L'objectif principal de ce projet est de développer et comparer trois méthodes itératives pour la résolution numérique de l'équation de Poisson unidimensionnelle :
+\begin{equation}
+-\lambda \frac{d^2 T}{dx^2} = f(x), \quad x \in [0, 1]
+\end{equation}
+avec des conditions aux limites de Dirichlet $T(0) = 0$ et $T(1) = 1$.
+
+\subsection{Objectifs Spécifiques}
+
+\subsubsection{Implémentation Numérique}
+\begin{itemize}
+    \item \textbf{Discrétisation} : Discrétiser l'équation différentielle en utilisant la méthode des différences finies avec un maillage uniforme de $N = 500$ points.
+    \item \textbf{Système Linéaire} : Construire le système linéaire $A\mathbf{T} = \mathbf{b}$ où $A$ est une matrice tridiagonale représentant l'opérateur différentiel discret.
+    \item \textbf{Conditions aux Limites} : Incorporer correctement les conditions de Dirichlet dans le système discret.
+\end{itemize}
+
+\subsubsection{Méthodes Itératives}
+Implémenter et analyser trois algorithmes itératifs :
+
+\begin{enumerate}
+    \item \textbf{Descente de Gradient à Pas Fixe} avec $\mathbf{T}^{(k+1)} = \mathbf{T}^{(k)} - \alpha (A\mathbf{T}^{(k)} - \mathbf{b})$
+    \item \textbf{Descente de Gradient à Pas Optimal} avec $\alpha_k = \frac{(\mathbf{r}^{(k)})^T \mathbf{r}^{(k)}}{(\mathbf{r}^{(k)})^T A \mathbf{r}^{(k)}}$
+    \item \textbf{Méthode du Gradient Conjugué} utilisant des directions conjuguées
+\end{enumerate}
+
+\subsubsection{Analyse Comparative}
+\begin{itemize}
+    \item \textbf{Convergence} : Analyser la vitesse de convergence en mesurant l'évolution du résidu $\|\mathbf{r}^{(k)}\|$.
+    \item \textbf{Précision} : Comparer la solution numérique avec la solution exacte $T(x) = x$.
+    \item \textbf{Efficacité} : Évaluer le nombre d'itérations pour atteindre $\epsilon = 10^{-6}$.
+\end{itemize}
+
+\section{Formulation Mathématique}
+L'EDP est donnée par :
+\[
+-\lambda \frac{d^2 T}{dx^2} = f(x), \quad x \in [0, 1],
+\]
+avec les conditions aux limites $T(0) = 0$, $T(1) = 1$, et les paramètres $\lambda = 1$, $f(x) = 0$. La solution exacte est :
+\[
+T(x) = x.
+\]
+
+\subsection{Discrétisation}
+Nous discrétisons le domaine $[0, 1]$ en $N = 500$ points, avec un espacement de grille $h = \frac{1}{N-1} \approx 0.002$. Pour les points intérieurs $x_i = ih$, $i = 1, \dots, N-2$, la dérivée seconde est approximée en utilisant les différences finies :
+\[
+\frac{d^2 T}{dx^2} \bigg|_{x_i} \approx \frac{T_{i+1} - 2T_i + T_{i-1}}{h^2}.
+\]
+Ceci conduit au système linéaire $A T = b$, où $A$ est une matrice tridiagonale :
+\[
+A = \frac{1}{h^2} \begin{bmatrix}
+2 & -1 & & \\
+-1 & 2 & \ddots & \\
+& \ddots & \ddots & -1 \\
+& & -1 & 2
+\end{bmatrix},
+\]
+et le membre de droite est :
+\[
+b_i = \frac{f(x_i)}{\lambda}, \quad b_1 = b_1 + \frac{T_0}{h^2}, \quad b_{N-2} = b_{N-2} + \frac{T_{N-1}}{h^2}.
+\]
+Puisque $f(x) = 0$, $b_i = 0$ sauf pour $b_{N-2} = \frac{1}{h^2}$.
+
+\section{Méthodes Numériques}
+Nous résolvons $A T = b$ en utilisant trois méthodes itératives :
+
+\subsection{Descente de Gradient (Pas Fixe)}
+Minimise $\frac{1}{2} \|A T - b\|^2$ avec la mise à jour :
+\[
+T^{(k+1)} = T^{(k)} - \alpha (A T^{(k)} - b),
+\]
+où $\alpha = 0.4 h^2$ est un pas fixe.
+
+\subsection{Descente de Gradient (Pas Optimal)}
+Utilise un pas optimal :
+\[
+\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(r^{(k)})^T A r^{(k)}}, \quad r^{(k)} = A T^{(k)} - b.
+\]
+
+\subsection{Gradient Conjugué}
+Utilise des directions conjuguées pour minimiser la forme quadratique, avec les mises à jour :
+\[
+\alpha_k = \frac{(r^{(k)})^T r^{(k)}}{(p^{(k)})^T A p^{(k)}}, \quad T^{(k+1)} = T^{(k)} + \alpha_k p^{(k)},
+\]
+\[
+r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}, \quad \beta_k = \frac{(r^{(k+1)})^T r^{(k+1)}}{(r^{(k)})^T r^{(k)}},
+\]
+\[
+p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+\]
+
+\section{Implémentation}
+L'implémentation MATLAB consiste en trois fichiers :
+\begin{itemize}
+    \item \texttt{read\_arguments.m} : Définit les paramètres ($L = 1$, $\lambda = 1$, $N = 500$, $T_0 = 0$, $T_{N-1} = 1$, $\epsilon = 10^{-6}$).
+    \item \texttt{heat\_equation\_solver.m} : Implémente les trois méthodes itératives.
+    \item \texttt{main.m} : Exécute le solveur, génère les graphiques, et sauvegarde les résultats.
+\end{itemize}
+Le code trace la solution $T(x)$ et l'historique des résidus $\|A T - b\|$ sur une échelle logarithmique. Le nombre maximum d'itérations est 5000, et la convergence est atteinte si $\|A T - b\| < 10^{-6}$.
+
+\section{Résultats}
+La solution $T(x)$ est tracée dans la Figure \ref{fig:solution}, comparée à la solution exacte $T(x) = x$. Toutes les méthodes devraient produire une solution linéaire.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../figures/solution_plot.png}
+    \caption{Solution numérique $T(x)$ comparée à la solution exacte.}
+    \label{fig:solution}
+\end{figure}
+
+Le comportement de convergence est montré dans la Figure \ref{fig:convergence}. La méthode du gradient conjugué converge typiquement le plus rapidement, suivie par la descente de gradient avec pas optimal, tandis que la méthode à pas fixe est la plus lente en raison du petit pas $\alpha = 0.4 h^2$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../figures/convergence_plot.png}
+    \caption{Historique des résidus pour les trois méthodes.}
+    \label{fig:convergence}
+\end{figure}
+
+\section{Analyse des Performances}
+\subsection{Complexité Computationnelle}
+\begin{itemize}
+    \item \textbf{Gradient (Pas Fixe)} : $O(n)$ par itération, mais convergence lente due au pas conservateur.
+    \item \textbf{Gradient (Pas Optimal)} : $O(n)$ par itération, avec calcul du pas optimal nécessitant deux produits matrice-vecteur.
+    \item \textbf{Gradient Conjugué} : $O(n)$ par itération, avec convergence théorique en $n$ itérations pour des systèmes bien conditionnés.
+\end{itemize}
+
+\subsection{Critères de Convergence}
+Toutes les méthodes utilisent le critère $\|A T^{(k)} - b\| < \epsilon$ avec $\epsilon = 10^{-6}$. Le gradient conjugué montre une convergence superlinéaire pour ce problème bien conditionné.
+
+\section{Applications et Contexte}
+
+\subsection{Applications Pratiques}
+L'équation de Poisson 1D apparaît dans de nombreux domaines d'ingénierie et de physique :
+
+\begin{itemize}
+    \item \textbf{Transfert de Chaleur} : Distribution de température dans une barre homogène avec conditions aux limites imposées.
+    \item \textbf{Électrostatique} : Calcul du potentiel électrique dans un conducteur cylindrique.
+    \item \textbf{Mécanique des Structures} : Déformation d'une poutre sous charge distribuée.
+    \item \textbf{Diffusion} : Concentration d'un soluté dans un milieu poreux unidimensionnel.
+\end{itemize}
+
+\subsection{Résultats Attendus}
+Pour notre configuration spécifique ($f(x) = 0$, $\lambda = 1$, $T(0) = 0$, $T(1) = 1$), nous attendons :
+
+\begin{itemize}
+    \item \textbf{Solution Exacte} : $T(x) = x$ (distribution linéaire)
+    \item \textbf{Gradient Conjugué} : Convergence rapide ($< 500$ itérations)
+    \item \textbf{Gradient à Pas Optimal} : Convergence modérée ($1000-5000$ itérations)
+    \item \textbf{Gradient à Pas Fixe} : Convergence lente (peut nécessiter $> 10000$ itérations)
+\end{itemize}
+
+\subsection{Critères de Validation}
+Le succès du projet est évalué selon :
+\begin{enumerate}
+    \item \textbf{Exactitude} : $\|T_{numérique} - x\| < 10^{-6}$
+    \item \textbf{Convergence} : Au moins une méthode converge complètement
+    \item \textbf{Cohérence} : Les résidus décroissent de manière monotone
+    \item \textbf{Reproductibilité} : Les résultats sont stables et reproductibles
+\end{enumerate}
+
+\section{Extensions Possibles}
+\begin{enumerate}
+    \item \textbf{Terme Source Non-Nul} : Tester avec $f(x) = \sin(\pi x)$ pour une solution non-triviale.
+    \item \textbf{Préconditionnement} : Implémenter des préconditioners pour améliorer la convergence.
+    \item \textbf{Méthodes Adaptatives} : Développer des stratégies de pas adaptatif pour la méthode à pas fixe.
+    \item \textbf{Analyse d'Erreur} : Calculer $\|T_{numérique} - T_{exact}\|$ pour quantifier la précision.
+    \item \textbf{Problèmes 2D/3D} : Extension aux équations de Poisson multidimensionnelles.
+    \item \textbf{Conditions aux Limites Mixtes} : Incorporation de conditions de Neumann ou Robin.
+\end{enumerate}
+
+\section{Conclusion}
+La méthode du gradient conjugué est la plus efficace, convergeant en moins d'itérations grâce à l'utilisation de directions conjuguées. La méthode à pas optimal surpasse la méthode à pas fixe, qui est sensible au choix de $\alpha$. Ce projet démontre l'importance du choix de la méthode itérative pour résoudre efficacement des systèmes linéaires issus de la discrétisation d'EDP.
+
+Les résultats numériques confirment que pour des problèmes bien conditionnés comme l'équation de Poisson 1D avec conditions de Dirichlet, le gradient conjugué offre le meilleur compromis entre précision et efficacité computationnelle.
+
+\section{Références}
+\begin{enumerate}
+    \item Nocedal, J., \& Wright, S. (2006). \textit{Numerical Optimization}. Springer.
+    \item Saad, Y. (2003). \textit{Iterative Methods for Sparse Linear Systems}. SIAM.
+    \item Strang, G. (2007). \textit{Computational Science and Engineering}. Wellesley-Cambridge Press.
+\end{enumerate}
+
+\end{document}

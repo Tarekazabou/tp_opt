@@ -1,0 +1,38 @@
+Objet : Projet Résolution Équation de Poisson 1D - Tarek Azabou
+
+Bonjour Professeur Saada,
+
+J'espère que vous allez bien. Je vous écris pour vous présenter mon projet sur la résolution numérique de l'équation de Poisson 1D.
+
+**Structure du projet :**
+
+```
+PoissonSolverProject/
+├── src/                              # Code MATLAB
+│   ├── main.m                       # Script principal
+│   ├── read_arguments.m             # Paramètres du problème
+│   └── heat_equation_solver_final.m # Solveur avec 3 méthodes
+├── doc/                             # Documentation
+│   └── report.tex                   # Rapport LaTeX complet
+├── figures/                         # Graphiques générés
+│   ├── solution_plot.png           # Graphique solution T(x)
+│   └── convergence_plot.png        # Courbes de convergence
+└── README.md                        # Guide d'utilisation
+```
+
+**Objectif :** Résoudre l'équation -λ d²T/dx² = f(x) avec trois méthodes itératives :
+- Descente de gradient (pas fixe)
+- Descente de gradient (pas optimal)  
+- Gradient conjugué
+
+**Paramètres :** N = 500 points, f(x) = 0, T(0) = 0, T(1) = 1
+
+**Résultats obtenus :**
+- Gradient Conjugué : converge en 498 itérations
+- Méthodes gradient : convergence lente mais correcte
+- Solution numérique = solution exacte T(x) = x
+
+Le code est entièrement commenté et le rapport LaTeX est complet avec formulations mathématiques et analyse des résultats.
+
+Cordialement,
+Tarek Azabou

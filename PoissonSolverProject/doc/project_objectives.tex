@@ -1,0 +1,99 @@
+\section{Objectifs du Projet}
+
+\subsection{Objectif Principal}
+L'objectif principal de ce projet est de développer et comparer trois méthodes itératives pour la résolution numérique de l'équation de Poisson unidimensionnelle :
+\begin{equation}
+-\lambda \frac{d^2 T}{dx^2} = f(x), \quad x \in [0, 1]
+\end{equation}
+avec des conditions aux limites de Dirichlet $T(0) = 0$ et $T(1) = 1$.
+
+\subsection{Objectifs Spécifiques}
+
+\subsubsection{Implémentation Numérique}
+\begin{itemize}
+    \item \textbf{Discrétisation} : Discrétiser l'équation différentielle en utilisant la méthode des différences finies avec un maillage uniforme de $N = 500$ points.
+    \item \textbf{Système Linéaire} : Construire le système linéaire $A\mathbf{T} = \mathbf{b}$ où $A$ est une matrice tridiagonale représentant l'opérateur différentiel discret.
+    \item \textbf{Conditions aux Limites} : Incorporer correctement les conditions de Dirichlet dans le système discret.
+\end{itemize}
+
+\subsubsection{Méthodes Itératives}
+Implémenter et analyser trois algorithmes itératifs pour résoudre le système linéaire :
+
+\begin{enumerate}
+    \item \textbf{Descente de Gradient à Pas Fixe} :
+    \begin{equation}
+    \mathbf{T}^{(k+1)} = \mathbf{T}^{(k)} - \alpha (A\mathbf{T}^{(k)} - \mathbf{b})
+    \end{equation}
+    où $\alpha$ est un pas fixe choisi pour assurer la convergence.
+
+    \item \textbf{Descente de Gradient à Pas Optimal} :
+    \begin{equation}
+    \alpha_k = \frac{(\mathbf{r}^{(k)})^T \mathbf{r}^{(k)}}{(\mathbf{r}^{(k)})^T A \mathbf{r}^{(k)}}
+    \end{equation}
+    où $\mathbf{r}^{(k)} = A\mathbf{T}^{(k)} - \mathbf{b}$ est le résidu à l'itération $k$.
+
+    \item \textbf{Méthode du Gradient Conjugué} :
+    Utilisant des directions conjuguées pour une convergence optimale :
+    \begin{align}
+    \alpha_k &= \frac{(\mathbf{r}^{(k)})^T \mathbf{r}^{(k)}}{(\mathbf{p}^{(k)})^T A \mathbf{p}^{(k)}} \\
+    \mathbf{T}^{(k+1)} &= \mathbf{T}^{(k)} + \alpha_k \mathbf{p}^{(k)} \\
+    \beta_k &= \frac{(\mathbf{r}^{(k+1)})^T \mathbf{r}^{(k+1)}}{(\mathbf{r}^{(k)})^T \mathbf{r}^{(k)}} \\
+    \mathbf{p}^{(k+1)} &= \mathbf{r}^{(k+1)} + \beta_k \mathbf{p}^{(k)}
+    \end{align}
+\end{enumerate}
+
+\subsubsection{Analyse Comparative}
+\begin{itemize}
+    \item \textbf{Convergence} : Analyser la vitesse de convergence de chaque méthode en mesurant l'évolution du résidu $\|\mathbf{r}^{(k)}\| = \|A\mathbf{T}^{(k)} - \mathbf{b}\|$.
+    \item \textbf{Précision} : Comparer la solution numérique obtenue avec la solution analytique exacte $T(x) = x$.
+    \item \textbf{Efficacité} : Évaluer le nombre d'itérations nécessaires pour atteindre une tolérance donnée $\epsilon = 10^{-6}$.
+    \item \textbf{Stabilité} : Étudier le comportement des algorithmes pour différents paramètres et tailles de problème.
+\end{itemize}
+
+\subsection{Résultats Attendus}
+
+\subsubsection{Solution Numérique}
+Pour le cas particulier étudié avec $f(x) = 0$, $\lambda = 1$, $T(0) = 0$, et $T(1) = 1$, la solution exacte est :
+\begin{equation}
+T(x) = x
+\end{equation}
+
+Les méthodes numériques doivent converger vers cette solution linéaire.
+
+\subsubsection{Performance des Méthodes}
+\begin{itemize}
+    \item \textbf{Gradient Conjugué} : Convergence rapide (théoriquement en $n$ itérations pour un système de taille $n \times n$).
+    \item \textbf{Gradient à Pas Optimal} : Convergence modérée, plus rapide que le pas fixe.
+    \item \textbf{Gradient à Pas Fixe} : Convergence lente, sensible au choix du pas $\alpha$.
+\end{itemize}
+
+\subsection{Applications et Extensions}
+
+\subsubsection{Applications Pratiques}
+Ce type de problème apparaît dans de nombreux domaines :
+\begin{itemize}
+    \item \textbf{Transfert de chaleur} : Distribution de température dans une barre
+    \item \textbf{Électrostatique} : Potentiel électrique dans un conducteur
+    \item \textbf{Mécanique} : Déformation d'une poutre sous charge
+    \item \textbf{Diffusion} : Concentration d'un soluté dans un milieu
+\end{itemize}
+
+\subsubsection{Extensions Possibles}
+\begin{itemize}
+    \item Problèmes 2D et 3D avec des maillages plus complexes
+    \item Conditions aux limites mixtes (Neumann, Robin)
+    \item Termes sources non-nuls $f(x) \neq 0$
+    \item Coefficients variables $\lambda(x)$
+    \item Préconditionnement pour améliorer la convergence
+    \item Méthodes multigrille pour des problèmes de grande taille
+\end{itemize}
+
+\subsection{Critères d'Évaluation}
+
+Le succès du projet sera évalué selon les critères suivants :
+\begin{enumerate}
+    \item \textbf{Exactitude} : La solution numérique doit approximer $T(x) = x$ avec une précision de l'ordre de $10^{-6}$.
+    \item \textbf{Convergence} : Au moins une méthode (gradient conjugué) doit converger dans un nombre raisonnable d'itérations.
+    \item \textbf{Visualisation} : Les graphiques doivent clairement illustrer la solution et la convergence.
+    \item \textbf{Documentation} : Le code doit être bien commenté et le rapport complet.
+\end{enumerate}
